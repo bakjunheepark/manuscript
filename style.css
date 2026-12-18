@@ -63,14 +63,14 @@ Roots
 	--text-l: calc(var(--text-m) * var(--ratio)); /* subtitle, essay title, quote */
 	--text-xl: calc(var(--text-l) * var(--ratio) * var(--ratio) * var(--ratio)); /* drop cap */
 
-	@media (width > 600px) {
+	@media (width > 768px) {
 		--line: 0.6rem;
 		--space: 2rem;
 		--text-m: 1.43rem; /* 1.1rem × 1.3 */
 	}
 
 	/* big screens: more room between the black lines and the text */
-	@media (width > 1000px) {
+	@media (width > 768px) {
 		--space: 3rem;
 	}
 }
@@ -120,7 +120,7 @@ body > header {
 		text-transform: uppercase;
 
 		/* Wider screens: two lines, THOUGHTS ON THE / MODERNIST GRID. */
-		@media (width > 600px) {
+		@media (width > 768px) {
 			font-size: clamp(var(--text-l), 8.5vw, 5rem);
 		}
 
@@ -204,7 +204,7 @@ article > header {
 		a {
 			display: block;
 
-			@media (width > 600px) {
+			@media (width > 768px) {
 				display: inline;
 			}
 		}
