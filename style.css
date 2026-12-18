@@ -4,19 +4,31 @@ This page styles Richard Hollis's "The Modernist Grid" in the language of
 Functionalist / Mondrian: a white ground, heavy black lines, and flat planes of
 red, yellow, and blue. Using aesthetics of Mondrian yet legible
 
-	red    = the title, and emphasis inside Hollis's text
-	blue   = my voice (responses) and sources (citations, links)
+	red    = the title, the section bars
+	blue   = my responses and links
 	yellow = highlights and the quote
-	black  = structure (lines, footer)
+	black  = structure
 
 The irony: Hollis says Mondrian's rectangles are purely aesthetic, not
-structural like a grid, so styling his essay this way contradicts the text..
+structural like a grid, so styling his essay this way contradicts the text.
 
 UNITS
-rem for font sizes and page-level spacing (same value everywhere).
-em for things that should scale with their own text: letter-spacing,
-underlines, paragraph spacing.
+- rem for font sizes, widths, and spacing between boxes and paragraphs (--space, --pg, --line)
+- em for things that belong to their own text and should grow with it
+
+RESPONSIVE
+Mobile first: the base styles are for small screens, then two breakpoints
+(width > 600px, 1000px) add more space.
 -------------------------------------------------------------------------- */
+
+/* --------------------------------------------------------------------------
+Reset: remove the browser's default margins
+-------------------------------------------------------------------------- */
+
+* {
+	box-sizing: border-box;
+	margin: 0;
+}
 
 /* --------------------------------------------------------------------------
 Roots
@@ -25,126 +37,121 @@ Roots
 :root {
 	--black: hsl(0, 0%, 5%);
 	--white: hsl(45, 100%, 98%);
-	--paper: hsl(0, 0%, 100%);
 	--red: hsl(355, 90%, 45%);
 	--blue: hsl(210, 100%, 32%);
 	--yellow: hsl(48, 100%, 50%);
 
-	--line: 0.6rem;
+	/* the same black frame goes around every color plane.
+	Thinner on phones, so the lines don't eat the narrow screen. */
+	--line: 0.4rem;
+	--border: calc(0.8 * var(--line)) solid var(--black);
 
-	--space: 2rem;
+	/* smaller on phones, bigger from 600px */
+	--space: 1.2rem;
 
 	/* pg = paragraph gap */
 	--pg: 1.2rem;
+
+	--font-body: 'Archivo', sans-serif;
+	--font-display: 'Switzer', sans-serif;
+
+	/* Type scale: every size comes from the reading size (--text-m) and one
+	ratio (1.25). Small steps for reading text, bigger jumps for display. */
+	--ratio: 1.25;
+	--text-m: 1rem; /* reading text, section bars. Phones: 30% smaller than big screens */
+	--text-s: calc(var(--text-m) / var(--ratio)); /* labels, notes, footer */
+	--text-l: calc(var(--text-m) * var(--ratio)); /* subtitle, essay title, quote */
+	--text-xl: calc(var(--text-l) * var(--ratio) * var(--ratio) * var(--ratio)); /* drop cap */
+
+	@media (width > 600px) {
+		--line: 0.6rem;
+		--space: 2rem;
+		--text-m: 1.43rem; /* 1.1rem × 1.3 */
+	}
+
+	/* big screens: more room between the black lines and the text */
+	@media (width > 1000px) {
+		--space: 3rem;
+	}
 }
 
 /* --------------------------------------------------------------------------
-Page setup: centered text, framed by two thick black lines like the
-Mondrian painting.
-
-The body's top margin is set to 0 so the red title starts at the very top.
+Page setup: centered text, framed by two thick black lines like the Mondrian painting
 -------------------------------------------------------------------------- */
 
-body{
-	inline-size: 46rem;
-	margin-block-start: 0;
+body {
+	max-inline-size: 60rem;
 	margin-inline: auto;
 
 	/* thick lining like Mondrian style */
-	border-inline-width: var(--line);
-	border-inline-style: solid;
-	border-inline-color: var(--black);
+	border-inline: var(--line) solid var(--black);
 
 	background-color: var(--white);
-	font-family: 'Archivo', sans-serif;
-	font-size: 1.05rem;
+	color: var(--black);
+	font-family: var(--font-body);
+	font-size: var(--text-m);
 	line-height: 1.6;
-	color:var(--black);
 }
 
 /* --------------------------------------------------------------------------
-Title: largest red color box
+Title: largest red color box.
+Flex column + gap, so the padding and the space between the lines are the
+same value (--space).
 -------------------------------------------------------------------------- */
 
-body>header {
-	padding-block: calc(1.2*var(--space));
-	padding-inline: var(--space);
-
+body > header {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space);
+	padding: var(--space);
 	border-block-end: var(--line) solid var(--black);
-
 	background-color: var(--red);
 	color: var(--white);
 
-	> * + * {
-		margin-block-start: var(--pg);
+	.course {
+		font-size: var(--text-s);
 	}
 
-	> h1 {
-		margin-block-start: calc(0.8*var(--space));
+	h1 {
+		/* Phones: the title stacks as THOUGHTS / ON THE / MODERNIST / GRID. */
+		font-size: 13vw;
+		font-weight: bold;
+		line-height: 1;
+		text-transform: uppercase;
+
+		/* Wider screens: two lines, THOUGHTS ON THE / MODERNIST GRID. */
+		@media (width > 600px) {
+			font-size: clamp(var(--text-l), 8.5vw, 5rem);
+		}
+
+		/* title is the one exception to "text on color is black or white" */
+		cite {
+			color: var(--yellow);
+			font-style: normal;
+		}
 	}
-}
 
-.course {
-	font-size: 0.9rem;
-}
-
-h1{
-	font-size: 4rem;
-	font-weight: bold;
-	line-height: 1;
-	text-transform: uppercase;
-
-	cite{
-		color: var(--yellow);
-		font-style: normal;
+	h1 + p {
+		font-family: var(--font-display);
+		font-size: var(--text-l);
+		font-weight: bold;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
 	}
-}
-
-h1 + p {
-	font-family: 'Switzer', sans-serif;
-	font-size: 1.4rem;
-	font-weight: bold;
-	letter-spacing: 0.1em;
-	text-transform: uppercase;
-	text-align: start;
-	color: var(--white);
 }
 
 /* --------------------------------------------------------------------------
-other letter settings (em, cite, strong, time, mark, references)
+Text settings
 -------------------------------------------------------------------------- */
 
-p {
-	/* justified, so paragraphs read as solid rectangles, like the planes */
-	text-align: justify;
-	font-size: 1.1rem;
-}
-
-em {
-	color: var(--red);
-	font-style: normal;
-	font-family: 'Satoshi', sans-serif;
-	font-size: 1.2;
-	font-weight: 500;
-}
-
-time {
-	color: hsl(48, 90%, 49%);
-}
-
-cite {
-	color: var(--blue);
-}
-
-strong {
-	font-weight: bold;
-	color: var(--yellow);
+h2, h3, h4 {
+	text-wrap: balance;
 }
 
 a {
 	color: var(--blue);
 	text-decoration: underline;
-	text-underline-offset: 0.2rem;
+	text-underline-offset: 0.15em;
 
 	/* on hover, the link becomes a small yellow plane */
 	&:hover {
@@ -160,9 +167,6 @@ abbr {
 /* --------------------------------------------------------------------------
 Essay title & "Before you start"
 
-The essay title is the only serif (Sentient); wanted to differentiate as
-the title was repeated
-
 The blue box is the entry: the title, the source, and the
 "Before you start" notes.
 
@@ -170,28 +174,12 @@ header position: relative so the Gridnik
 definition can be placed against its edges.
 -------------------------------------------------------------------------- */
 
-h2{
-	font-family: 'Sentient', serif;
-	font-weight: 500;
-	color: var(--yellow);
-	font-size: 1.4rem;
-	line-height: 2;
-	letter-spacing: 0em;
-
-	span {
-		font-family: 'Archivo', sans-serif;
-		color: var(--white);
-		font-size: 1rem;
-		letter-spacing: 0.1rem;
-	}
-}
-
 article > header {
-	position:relative;
-	padding-block: calc(0.5*var(--space));
+	position: relative;
+	padding-block: calc(0.5 * var(--space));
 	padding-inline: var(--space);
 	margin-block: var(--space);
-	border-block: calc(0.8*var(--line)) solid var(--black);
+	border-block: var(--border);
 	background-color: var(--blue);
 	color: var(--white);
 
@@ -199,22 +187,41 @@ article > header {
 		margin-block-start: var(--pg);
 	}
 
-	a {
+	h2 {
 		color: var(--yellow);
+		font-family: var(--font-display);
+		font-size: var(--text-m);
+		line-height: 2;
+
+		span {
+			color: var(--white);
+			font-family: var(--font-body);
+			font-size: var(--text-s);
+			letter-spacing: 0.1em;
+		}
+
+		/* phones: the link goes on next line */
+		a {
+			display: block;
+
+			@media (width > 600px) {
+				display: inline;
+			}
+		}
 	}
 
-	summary:hover {
-		display: block;
-		color: var(--yellow);
+	a {
+		color: var(--white);
 	}
 }
 
 /* --------------------------------------------------------------------------
-Section headings:
+Sections:
 Each heading is a colored bar. The colors rotate red, blue, yellow
 (nth-of-type 3n), so the page builds a repeating rhythm of planes.
 
-The small block before each heading uses a different color from its bar.
+The bars are sticky: each one stays at the top of the screen while you
+read its section, then the next bar pushes it away.
 
 The negative inline margin cancels the section padding, so each bar
 stretches all the way to the black side lines.
@@ -222,117 +229,89 @@ stretches all the way to the black side lines.
 The first letter of each opening paragraph is a big red letter.
 -------------------------------------------------------------------------- */
 
-article>section {
+article > section {
 	padding-inline: var(--space);
 
 	> * + * {
 		margin-block-start: var(--pg);
 	}
 
-	> h3 + p,
 	> aside,
 	> blockquote {
 		margin-block-start: var(--space);
 	}
-}
 
-article>section:nth-of-type(3n+1) h3{
-	background-color: var(--red);
-	color: var(--white);
-
-	&::before {
-		color: var(--yellow);
+	/* gap under bar for the big red letter poking */
+	> h3 + p {
+		margin-block-start: calc(1.5 * var(--space));
 	}
-}
 
-article>section:nth-of-type(3n+2) h3{
-	background-color: var(--blue);
-	color: var(--white);
+	> h3 {
+		position: sticky;
+		inset-block-start: 0;
+		margin-block-start: var(--space);
+		/* cancels the section padding, so the bar reaches the black side lines */
+		margin-inline: calc(-1 * var(--space));
+		padding-block: 0.9rem;
+		padding-inline: var(--space);
+		border-block: var(--border);
+		font-size: var(--text-m);
+		font-weight: bold;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+	}
 
-	&::before {
+	&:nth-of-type(3n+1) > h3 {
+		background-color: var(--red);
+		color: var(--white);
+	}
+
+	&:nth-of-type(3n+2) > h3 {
+		background-color: var(--blue);
+		color: var(--white);
+	}
+
+	&:nth-of-type(3n+3) > h3 {
+		background-color: var(--yellow);
+		color: var(--black);
+	}
+
+	/* line-height: 0 keeps the big letter from making the first line taller */
+	> h3 + p::first-letter {
+		margin-inline-end: 0.08em;
 		color: var(--red);
-	}
-}
-
-article>section:nth-of-type(3n+3) h3{
-	background-color: var(--yellow);
-	color: var(--black);
-
-	&::before {
-		color: var(--blue);
-	}
-}
-
-h3 {
-	margin-block-start: var(--space);
-	/* cancels the section padding, so the bar reaches the black side lines */
-	margin-inline: calc(-1*var(--space));
-	padding-block: 0.9rem;
-	padding-inline: var(--space);
-	border-block: calc(0.8*var(--line)) solid var(--black);
-	font-size: 1.1rem;
-	font-weight: bold;
-	letter-spacing: 0.15rem;
-	text-transform: uppercase;
-
-	&::before {
-		content: '█  ';
-	}
-
-	+p {
-		/* first letter of each paragraph from reading */
-		&::first-letter{
-			font-size: 3.2rem;
-			font-weight: bold;
-			line-height: 1;
-			color: var(--red);
-		}
+		font-size: var(--text-xl);
+		font-weight: bold;
+		line-height: 0;
 	}
 }
 
 /* --------------------------------------------------------------------------
 My responses:
 Hollis is black text on white. I am white text in blue box.
-
-The yellow block marks the "My response" label, and emphasis inside my
-responses turns yellow instead of red.
 -------------------------------------------------------------------------- */
 
 aside {
 	margin-block: var(--space);
-	padding-block: var(--space);
-	padding-inline: var(--space);
-	border: calc(0.8*var(--line)) solid var(--black);
+	padding: var(--space);
+	border: var(--border);
 	background-color: var(--blue);
 	color: var(--white);
-	font-size: 1 rem;
 	line-height: 1.5;
 
 	> * + * {
 		margin-block-start: var(--pg);
 	}
 
-	em{
-			color: var(--yellow);
-		}
-
-	h4{
-
-		/* the label sits close to the text it introduces: half a --space */
-		+ p {
-			margin-block-start: calc(0.5*var(--space));
-		}
-
-		font-size: 1rem;
+	h4 {
+		color: var(--yellow);
+		font-size: calc(var(--text-s) * 1.3);
 		font-weight: bold;
-		letter-spacing: 0.15rem;
-		text-transform: uppercase;
+		letter-spacing: 0.1em;
+	}
 
-		&::before {
-			content: '█   ';
-			letter-spacing: 0.25;
-			color: var(--yellow);
-		}
+	h4 + p {
+		margin-block-start: calc(0.5 * var(--space));
 	}
 }
 
@@ -345,6 +324,7 @@ paragraph, which holds the citation instead of quoted text.
 blockquote {
 	padding-block: var(--space);
 	padding-inline: calc(1.5 * var(--space));
+	border: var(--border);
 	background-color: var(--yellow);
 
 	> * + * {
@@ -352,32 +332,27 @@ blockquote {
 	}
 
 	p {
-		text-align: start;
-		font-size: 1.3rem;
+		font-size: var(--text-l);
 		font-weight: bold;
 		line-height: 1.25;
-	}
 
-	p::before {
-		content: '“ ';
-		color: var(--red);
-	}
+		&::before {
+			color: var(--red);
+		}
 
-	p::after {
-		content: ' ”';
-		color: var(--red);
-	}
+		&::after {
+			color: var(--red);
+		}
 
-	p:last-child::before,
-	p:last-child::after {
-		content: '';
+		&:last-child::before,
+		&:last-child::after {
+			content: '';
+		}
 	}
 
 	cite {
-		font-family: 'Sentient', serif;
-		font-weight: 400;
-		font-size: 1.1rem;
-		color: var(--blue);
+		font-size: var(--text-m);
+		font-weight: normal;
 	}
 }
 
@@ -385,139 +360,139 @@ blockquote {
 Details (Before you start, appendix lists) and the Gridnik definition
 
 display: block on summary removes the browser's default triangle,
-so the colored block is the only marker. Hover changes the color to show
-it can be clicked.
+so the colored square is the only marker. On hover the square turns
+black.
 -------------------------------------------------------------------------- */
 
 details {
-	font-size: 1rem;
-
 	> * + * {
 		margin-block-start: var(--pg);
 	}
 
-	summary{
+	summary {
 		display: block;
-		font-size: 1rem;
+		font-size: var(--text-s);
+		/* padding instead of line-height: 3, so a summary that wraps stays tight */
+		padding-block: calc(0.5 * var(--pg));
 		font-weight: bold;
-		line-height: 3;
 		letter-spacing: 0.2em;
 		text-transform: uppercase;
 
 		&::before {
 			content: '█   ';
-			letter-spacing: 0.25;
-			color: var(--red);
-		}
-
-		&:hover {
 			color: var(--red);
 		}
 	}
+
+	/* two yellow blocks, to set the Gridnik link apart from "Before you start" */
+	&.gridnik > summary::before {
+		content: '█ █  ';
+		color: var(--yellow);
+	}
+
+	summary:hover::before {
+		color: var(--black);
+	}
 }
 
-/* The Gridnik definition opens as a small white plane in a black frame.
-It is position: absolute against the blue box (which is position: relative).
-The negative insets push its frame onto the blue box's bottom line and
-the page's black side line, so the lines overlap instead of doubling up. */
+/* The Gridnik definition opens as a small white plane in a black frame */
 
 .gridnik p {
-	position: absolute;
-	margin: 0;
-	inset-block-end: calc(-0.7 * var(--line));
-	inset-inline-end: calc(-1 * var(--line));
-	inline-size: 18rem;
-	padding: calc(0.7 * var(--space));
-	border: calc(0.8 * var(--line)) solid var(--black);
+	padding: var(--pg);
+	border: var(--border);
 	background-color: var(--white);
 	color: var(--black);
-	font-size: 0.9rem;
+	font-size: var(--text-s);
 	line-height: 1.4;
-	text-align: start;
-}
 
-/* two yellow blocks, to set the Gridnik link apart from "Before you start" */
-.gridnik summary::before {
-	content: '█ █  ';
-	color: var(--yellow);
-}
+	dfn {
+		font-weight: bold;
+	}
 
-dfn{
-	font-weight:700;
-	font-size: 1rem;
-	color: var(--blue);
+	@media (width > 768px) {
+		/* 30% bigger so it reads well on big screens */
+		font-size: var(--text-s);
+		position: absolute;
+		inline-size: 18rem;
+	}
 }
 
 /* --------------------------------------------------------------------------
 Appendix: separated from the essay by black line.
-
-details separated by red bold title and black description
 -------------------------------------------------------------------------- */
 
-main >section{
-	margin-block-start: calc(0.1*var(--space));
-	padding-block-start: var(--space);
+
+main > section {
+	margin-block-start: calc(0.1 * var(--space));
+	padding-block: var(--space);
 	padding-inline: var(--space);
 	border-block-start: var(--line) solid var(--black);
+	font-size: var(--text-s);
 
 	> * + * {
 		margin-block-start: var(--pg);
 	}
+
+	> h2 {
+		font-family: var(--font-display);
+		font-size: var(--text-l);
+		font-weight: bold;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+	}
+
+	/* no indent, so the links line up with the red square,
+	like the names in "Who's in this essay" */
+	ul {
+		padding-inline-start: 0;
+	}
+
+	dt {
+		font-weight: bold;
+		line-height: 1;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--red);
+	}
+
+	dd {
+		margin-block-start: 0.5em;
+	}
+
+	dd + dt,
+	li + li {
+		margin-block-start: var(--pg);
+	}
+
+	ul {
+	padding-inline-start: 1em;
 }
-
-dt {
-	font-weight: bold;
-	line-height: 1;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
-	font-size: 0.85rem;
-	color: var(--red);
-}
-
-dd {
-	margin-block-start: 0.5rem;
-	margin-inline-start: 0;
-	font-size: 0.95rem;
-}
-
-dd + dt,li + li {
-	margin-block-start: var(--pg);
-}
-
-section>h2{
-	font-family: 'Switzer', sans-serif;
-	font-size: 1.3rem;
-	color: var(--black);
-	font-weight: bold;
-	letter-spacing: 0.15rem;
-	text-transform: uppercase;
-
 }
 
 /* --------------------------------------------------------------------------
-Footer: black box, top hovers with highlight
+Footer: black box. Flex row: the credits on the left, Top centered on
+phones
 -------------------------------------------------------------------------- */
 
-footer{
-	margin-block-start: calc(0.8*var(--space));
-	padding-block: 1rem;
+footer {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--pg);
+	margin-block-start: calc(0.8 * var(--space));
+	padding-block: var(--pg);
 	padding-inline: var(--space);
 	background-color: var(--black);
 	color: var(--white);
-	font-size: 0.9rem;
+	font-size: var(--text-s);
 	text-transform: uppercase;
 
-	> * + * {
-		margin-block-start: var(--pg);
-	}
+	/* phones: Top centered */
+	a {
+		margin-inline: auto;
+		color: var(--white);
 
-	p{
-		text-align: start;
-		font-size: 0.8rem;
-	}
-
-	a{
-		margin-block-start: calc(0.8*var(--space));
-		color: var(--yellow);
+		@media (width > 768px) {
+			margin-inline-end: 0;
+		}
 	}
 }
