@@ -409,11 +409,12 @@ details {
 		font-weight: bold;
 	}
 
+	/* wider screens: pinned to the blue box's bottom-right corner */
 	@media (width > 768px) {
-		/* 30% bigger so it reads well on big screens */
-		font-size: var(--text-s);
 		position: absolute;
-		inline-size: 18rem;
+		inset-block-end: calc(-0.7 * var(--line));
+		inset-inline-end: calc(-1 * var(--line));
+		inline-size: 28rem;
 	}
 }
 
@@ -470,8 +471,8 @@ main > section {
 }
 
 /* --------------------------------------------------------------------------
-Footer: black box. Flex row: the credits on the left, Top centered on
-phones
+Footer: black box. Flex row: the credits on the left, Top on the left
+on phones and on the right on wider screens
 -------------------------------------------------------------------------- */
 
 footer {
@@ -486,13 +487,13 @@ footer {
 	font-size: var(--text-s);
 	text-transform: uppercase;
 
-	/* phones: Top centered */
+	/* phones: Top on the left, under the credits.
+	Wider screens: the auto margin pushes it to the right. */
 	a {
-		margin-inline: auto;
 		color: var(--white);
 
 		@media (width > 768px) {
-			margin-inline-end: 0;
+			margin-inline-start: auto;
 		}
 	}
 }
